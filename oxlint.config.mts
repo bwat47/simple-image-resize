@@ -1,43 +1,7 @@
 import { configs } from 'eslint-plugin-regexp';
-import { defineConfig, type OxlintOverride } from 'oxlint';
+import { defineConfig } from 'oxlint';
 
 const REGEXP_RULE_PREFIX = 'regexp/';
-
-// Each folder is bundled for one runtime; src/shared is bundled into several.
-const RUNTIME_FOLDERS = ['host', 'editor', 'viewer', 'dialog'];
-const HOST_API_MESSAGE = 'The Joplin plugin API is only available in src/host and src/index.ts.';
-
-/**
- * Keeps a src/ folder from importing code bundled for another runtime.
- * Type-only imports are erased at build time, so they may cross boundaries.
- */
-function runtimeBoundary(folder: string): OxlintOverride {
-    const otherFolders = RUNTIME_FOLDERS.filter((other) => other !== folder);
-    return {
-        files: [`src/${folder}/**/*.ts`, `src/${folder}/**/*.js`],
-        rules: {
-            'no-restricted-imports': [
-                'error',
-                {
-                    paths:
-                        folder === 'host'
-                            ? []
-                            : [
-                                  { name: 'api', message: HOST_API_MESSAGE, allowTypeImports: true },
-                                  { name: 'api/types', message: HOST_API_MESSAGE, allowTypeImports: true },
-                              ],
-                    patterns: [
-                        {
-                            regex: `^\\.\\./(${otherFolders.join('|')})/`,
-                            message: `src/${folder} cannot import code bundled for another runtime; move shared code to src/shared.`,
-                            allowTypeImports: true,
-                        },
-                    ],
-                },
-            ],
-        },
-    };
-}
 
 /**
  * The plugin's own rules from its recommended preset. The preset also reconfigures
@@ -47,7 +11,7 @@ const regexpRecommendedRules = Object.fromEntries(
     Object.entries(configs['flat/recommended'].rules).filter(([name]) => name.startsWith(REGEXP_RULE_PREFIX))
 );
 
-// Complexity limits and dead-code checks are enforced by fallow (`.fallowrc.json`).
+// Fallow enforces runtime boundaries, dead-code checks, and complexity limits (`.fallowrc.json`).
 export default defineConfig({
     plugins: ['eslint', 'typescript', 'import', 'vitest', 'unicorn', 'oxc'],
     jsPlugins: ['eslint-plugin-regexp'],
@@ -147,9 +111,6 @@ export default defineConfig({
                 'no-console': 'off',
             },
         },
-
-        // Runtime boundaries
-        ...[...RUNTIME_FOLDERS, 'shared'].map(runtimeBoundary),
 
         // Viewer content scripts run in the browser, with Joplin's injected webviewApi
         {

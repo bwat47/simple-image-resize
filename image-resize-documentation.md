@@ -15,13 +15,15 @@ This plugin detects a single image embed in Joplin's Markdown editor, gathers th
 Code under `src/` is grouped by the runtime it is bundled into, because that decides what each module may import:
 
 - `src/index.ts` and `src/manifest.json` stay at the root, where Joplin's build expects them.
-- `src/host/` runs in the plugin sandbox and is the only place that may use the Joplin plugin API (`api`).
+- `src/host/` and `src/index.ts` run in the plugin sandbox and may import Joplin API values.
 - `src/editor/` is the CodeMirror content script, bundled for the editor webview.
 - `src/viewer/` is the markdown-it content script and its plain-script asset, bundled for the note viewer.
 - `src/dialog/` runs in the resize dialog's webview. The host embeds `src/host/resizeDialogStyles.ts` with the markup to prevent an unstyled first paint and adds a fixed wrapper width on desktop for fit-to-content sizing. `revealWhenSized.ts` delays showing the dialog until sizing settles, with a CSS timeout fallback. Styles follow Joplin's theme and adapt to narrow widths and larger text.
 - `src/shared/` holds runtime-neutral code (types, logger, cross-runtime contracts, pure helpers) bundled into more than one of the above.
 
-`oxlint.config.mts` enforces this with Oxlint's `no-restricted-imports`: a runtime folder cannot import values from another runtime folder, and only `src/host/` may import values from `api` or `api/types`. Type-only imports may cross boundaries since they are erased at build time. Code needed by two runtimes belongs in `src/shared/`.
+Fallow enforces runtime import boundaries in `.fallowrc.json`. Each runtime can import values from its own zone and from shared code. Only the host can import Joplin API values, and shared code can import values only from within its own zone. Files under `src/` outside the four runtime zones fall into the shared zone. Type-only imports may cross boundaries because the build erases them. Code needed by two runtimes belongs in `src/shared/`.
+
+Run `npm run lint:boundaries` to check these rules. Fallow keeps generated `api/` source files in its import graph and filters out their dead-code and complexity findings.
 
 The built output mirrors these folders, so registration paths such as `./editor/cursorContentScript.js`, `./viewer/viewerContentScript.js`, and `./dialog/resizeDialog.js` must match `plugin.config.json`. The editor and viewer content scripts are listed under `extraScripts` (CommonJS modules Joplin loads). The dialog script is listed under `webviewScripts`: the dialog loads it with a plain `<script>` tag, so it is bundled as a self-contained IIFE that starts itself, and its default export exists only for tests. `viewerContextMenu.js` is plain JavaScript and is copied as-is.
 

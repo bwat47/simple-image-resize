@@ -8,7 +8,8 @@
         "src/dialog/resizeDialog.ts"
     ],
     "supportEntry": ["tests/**/*.test.ts"],
-    "ignorePatterns": ["**/*.d.ts", "api/**"],
+    "ignorePatterns": ["**/*.d.ts"],
+    "ignoreFindings": ["api/**"],
     "typeAware": {
         "enabled": true
     },
@@ -18,7 +19,25 @@
         "test-only-exports": "warn",
         "require-suppression-reason": "error"
     },
+    "boundaries": {
+        "zones": [
+            { "name": "host", "patterns": ["src/index.ts", "src/host/**"] },
+            { "name": "editor", "patterns": ["src/editor/**"] },
+            { "name": "viewer", "patterns": ["src/viewer/**"] },
+            { "name": "dialog", "patterns": ["src/dialog/**"] },
+            { "name": "shared", "patterns": ["src/**"] },
+            { "name": "joplin-api", "patterns": ["api/**"] }
+        ],
+        "rules": [
+            { "from": "host", "allow": ["shared", "joplin-api"], "allowTypeOnly": ["editor", "viewer", "dialog"] },
+            { "from": "editor", "allow": ["shared"], "allowTypeOnly": ["host", "viewer", "dialog", "joplin-api"] },
+            { "from": "viewer", "allow": ["shared"], "allowTypeOnly": ["host", "editor", "dialog", "joplin-api"] },
+            { "from": "dialog", "allow": ["shared"], "allowTypeOnly": ["host", "editor", "viewer", "joplin-api"] },
+            { "from": "shared", "allow": [], "allowTypeOnly": ["host", "editor", "viewer", "dialog", "joplin-api"] }
+        ]
+    },
     "health": {
+        "ignore": ["api/**"],
         "maxCognitive": 15,
         "maxCyclomatic": 20
     }
