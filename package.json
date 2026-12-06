@@ -28,7 +28,7 @@
         "publish"
     ],
     "devDependencies": {
-        "@bwat47/joplin-plugin-scripts": "^2.0.0",
+        "@bwat47/joplin-plugin-scripts": "^2.0.1",
         "@codemirror/lang-markdown": "^6.5.2",
         "@codemirror/language": "^6.12.3",
         "@codemirror/state": "^6.6.0",
@@ -38,12 +38,12 @@
         "@types/node": "^24.19.2",
         "@vitest/coverage-v8": "^5.1.2",
         "eslint-plugin-regexp": "^3.3.3",
-        "fallow": "^3.51.0",
-        "fallow-type-aware": "^3.51.0",
+        "fallow": "^3.53.0",
+        "fallow-type-aware": "^3.53.0",
         "jsdom": "^31.0.1",
         "markdown-it": "13.0.2",
-        "oxfmt": "^0.80.0",
-        "oxlint": "^1.95.0",
+        "oxfmt": "^0.81.0",
+        "oxlint": "^1.96.0",
         "oxlint-tsgolint": "^7.0.2009",
         "typescript": "^7.0.2",
         "vitest": "^5.1.2"
